@@ -55,3 +55,23 @@ AI prompts used while building this authentication system (Sprint 14), in order.
 **AI Response Summary:** Recommended exporting the Express app without listening, adding api/index.js that re-exports it, a vercel.json rewrite of all paths to that file, and a cached connection flag in the db helper.
 
 **What I Changed:** Set it up exactly like that; server.js only listens, and a small middleware in app.js awaits the cached database connection before the routes run.
+
+## Sprint 15 — Tasks CRUD, Ownership and Stripe Checkout
+
+### Prompt 7
+**Task:** Add a Tasks resource to the Express backend with JWT protection and ownership validation.
+**Prompt:** "Create a Task model with title, description, status and authorId. Add POST, GET, PUT and DELETE endpoints under /api/tasks. A user should only be able to read, update or delete their own tasks — if a task belongs to another user, reject the request with 403 Forbidden."
+**AI Response Summary:** Created the Task model and a tasks router with a shared loadOwnTask helper that returns 404 for missing/invalid ids and 403 when authorId does not match the user id from the JWT.
+**What I Changed:** Kept the code in the same simple style as the auth routes, with plain functions and short comments.
+
+### Prompt 8
+**Task:** Build the tasks page in the Next.js frontend.
+**Prompt:** "Create a protected My Tasks page that loads the user's tasks, has an add-task form that updates the list without a refresh, an edit modal pre-filled with the task data, and a delete button that removes the task from the screen immediately (optimistic UI) and restores it if the API call fails."
+**AI Response Summary:** Built the tasks page with local state updates for create/edit, an edit modal, and optimistic delete with rollback on error.
+**What I Changed:** Matched the page design with the existing dashboard cards and buttons.
+
+### Prompt 9
+**Task:** Add a Stripe test-mode upgrade flow.
+**Prompt:** "Add an Upgrade to Pro button. The backend should create a Stripe Checkout Session with the secret key (server side only) and return the hosted payment URL. After payment, a confirm endpoint should retrieve the session, check it is paid, and update the user's plan to Pro in the database."
+**AI Response Summary:** Added payments routes (create-checkout-session and confirm), a plan field on the User model, the upgrade button on the dashboard, and a payment-success page that calls the confirm endpoint.
+**What I Changed:** Used a fixed $9 Pro plan price with price_data so no Stripe product setup is needed, and verified the session's userId metadata before upgrading.

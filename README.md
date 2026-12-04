@@ -63,3 +63,17 @@ npm run dev                  # runs on http://localhost:3000
 - Backend is deployed on Vercel as a serverless function (root directory:
   `backend`), with `JWT_SECRET` and `MONGODB_URI` set in the environment.
 - The database is a free MongoDB Atlas cluster.
+
+## Sprint 15 additions — Tasks CRUD and Pro upgrade
+
+- Tasks API (JWT protected, ownership enforced — users can only access their own tasks, others get 403):
+  - `POST /api/tasks` — create a task
+  - `GET /api/tasks` — list my tasks
+  - `GET /api/tasks/:id` — get one of my tasks
+  - `PUT /api/tasks/:id` — update one of my tasks
+  - `DELETE /api/tasks/:id` — delete one of my tasks
+- Payments API (Stripe, test mode):
+  - `POST /api/payments/create-checkout-session` — returns the Stripe hosted checkout URL for the Pro plan ($9)
+  - `POST /api/payments/confirm` — verifies the session and upgrades the user's plan to Pro
+- The backend needs a `STRIPE_SECRET_KEY` environment variable (test mode) for payments.
+- Frontend: My Tasks page (add / edit modal / optimistic delete), plan badge and Upgrade to Pro button on the dashboard, and a payment success page.
