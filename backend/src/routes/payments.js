@@ -41,7 +41,9 @@ router.post('/create-checkout-session', auth, async (req, res) => {
 
     return res.status(200).json({ url: session.url })
   } catch (error) {
-    return res.status(500).json({ message: 'Could not start checkout' })
+    return res
+      .status(500)
+      .json({ message: 'Could not start checkout', error: error.message })
   }
 })
 
