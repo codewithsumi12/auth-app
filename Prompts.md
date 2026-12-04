@@ -75,3 +75,23 @@ AI prompts used while building this authentication system (Sprint 14), in order.
 **Prompt:** "Add an Upgrade to Pro button. The backend should create a Stripe Checkout Session with the secret key (server side only) and return the hosted payment URL. After payment, a confirm endpoint should retrieve the session, check it is paid, and update the user's plan to Pro in the database."
 **AI Response Summary:** Added payments routes (create-checkout-session and confirm), a plan field on the User model, the upgrade button on the dashboard, and a payment-success page that calls the confirm endpoint.
 **What I Changed:** Used a fixed $9 Pro plan price with price_data so no Stripe product setup is needed, and verified the session's userId metadata before upgrading.
+
+## Sprint 16 — AI Injection and Polish
+
+### Prompt 10
+**Task:** Add a backend AI route that summarizes a task using the Gemini API.
+**Prompt:** "Create a protected POST /api/ai/summarize route. It should accept a text field, return 400 with a JSON message when the text is missing or empty, call the Gemini API with the key stored in a server environment variable, and return the summary as structured JSON. The key must never reach the frontend."
+**AI Response Summary:** Added the AI route with input validation, a server-side Gemini call, and JSON responses for success and every failure case.
+**What I Changed:** Kept the error messages in the same simple style as the other routes and used the flash-lite model that worked in my earlier testing.
+
+### Prompt 11
+**Task:** Polish the mobile experience.
+**Prompt:** "Make the navbar responsive: on mobile show a hamburger button that opens a menu with the same links, and keep the inline links on larger screens. Also check that cards and forms do not overflow on small screens."
+**AI Response Summary:** Rebuilt the navbar with a hamburger toggle for mobile and a dropdown panel, keeping the desktop layout unchanged.
+**What I Changed:** Made the task-card buttons wrap on small screens so nothing overflows.
+
+### Prompt 12
+**Task:** Add toast notifications and skeleton loaders.
+**Prompt:** "Integrate the sonner toast library: show success toasts when a task is created, updated or deleted, and error toasts on failures. Replace the plain Loading text on the tasks page and dashboard with skeleton cards using animate-pulse."
+**AI Response Summary:** Added the Toaster to the root layout, toast calls in the task actions, and skeleton placeholders on both pages.
+**What I Changed:** Kept the inline error messages as a backup alongside the toasts.
