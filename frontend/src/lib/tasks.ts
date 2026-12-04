@@ -73,6 +73,20 @@ export async function deleteTask(id: string) {
   return data;
 }
 
+// Sends text to the backend AI route and returns a short summary
+export async function summarizeText(text: string): Promise<string> {
+  const res = await fetch(`${API_URL}/api/ai/summarize`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ text }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || "Could not generate summary");
+  }
+  return data.summary as string;
+}
+
 // Starts the Stripe checkout and returns the hosted payment page URL
 export async function createCheckoutSession(): Promise<string> {
   const res = await fetch(`${API_URL}/api/payments/create-checkout-session`, {

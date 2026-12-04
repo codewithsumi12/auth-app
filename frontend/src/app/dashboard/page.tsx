@@ -41,7 +41,18 @@ function DashboardContent() {
       <div className="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
         <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
         {error && <p className="mt-4 text-sm font-medium text-red-600">{error}</p>}
-        {user === null && !error && <p className="mt-4 text-slate-500">Loading...</p>}
+        {user === null && !error && (
+          // skeleton shown while the user details are loading
+          <div className="mt-6 animate-pulse">
+            <div className="h-5 w-1/2 rounded bg-slate-200"></div>
+            <div className="mt-3 h-4 w-2/3 rounded bg-slate-200"></div>
+            <div className="mt-3 h-6 w-32 rounded-full bg-slate-200"></div>
+            <div className="mt-8 flex gap-4">
+              <div className="h-11 w-28 rounded-full bg-slate-200"></div>
+              <div className="h-11 w-28 rounded-full bg-slate-200"></div>
+            </div>
+          </div>
+        )}
         {user && (
           <>
             <p className="mt-4 text-lg text-slate-700">

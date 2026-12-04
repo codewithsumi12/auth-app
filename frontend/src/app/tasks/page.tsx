@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import {
   createTask,
   deleteTask,
   getTasks,
+  summarizeText,
   Task,
   updateTask,
 } from "@/lib/tasks";
@@ -26,6 +28,10 @@ function TasksContent() {
   const [editDescription, setEditDescription] = useState("");
   const [editStatus, setEditStatus] = useState("Pending");
   const [saving, setSaving] = useState(false);
+
+  // AI summary state - one summary text per task id
+  const [summaries, setSummaries] = useState<{ [id: string]: string }>({});
+  const [summarizingId, setSummarizingId] = useState("");
 
   // load the current user's tasks from the backend
   useEffect(() => {
@@ -49,8 +55,10 @@ function TasksContent() {
       setTasks((prev) => [newTask, ...prev]);
       setTitle("");
       setDescription("");
+      toast.success("Task created successfully");
     } catch {
       setError("Could not create the task. Please try again.");
+      toast.error("Could not create the task");
     } finally {
       setAdding(false);
     }
@@ -79,8 +87,10 @@ function TasksContent() {
         prev.map((task) => (task._id === updated._id ? updated : task))
       );
       setEditTask(null);
+      toast.success("Task updated successfully");
     } catch {
       setError("Could not update the task. Please try again.");
+      toast.error("Could not update the task");
     } finally {
       setSaving(false);
     }
@@ -93,9 +103,25 @@ function TasksContent() {
     setTasks((prev) => prev.filter((item) => item._id !== task._id));
     try {
       await deleteTask(task._id);
+      toast.success("Task successfully deleted");
     } catch {
       setTasks(oldTasks);
       setError("Could not delete the task. Please try again.");
+      toast.error("Could not delete the task");
+    }
+  }
+
+  // asks the backend AI route for a one-line summary of the task
+  async function handleSummarize(task: Task) {
+    setSummarizingId(task._id);
+    try {
+      const text = task.title + (task.description ? ". " + task.description : "");
+      const summary = await summarizeText(text);
+      setSummaries((prev) => ({ ...prev, [task._id]: summary }));
+    } catch {
+      toast.error("Could not generate the summary");
+    } finally {
+      setSummarizingId("");
     }
   }
 
@@ -143,7 +169,22 @@ function TasksContent() {
 
       {/* Task list */}
       <div className="mt-8">
-        {loading && <p className="text-slate-500">Loading...</p>}
+        {loading && (
+          // skeleton cards shown while the tasks are loading
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="animate-pulse rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+              >
+                <div className="h-4 w-2/3 rounded bg-slate-200"></div>
+                <div className="mt-3 h-3 w-full rounded bg-slate-200"></div>
+                <div className="mt-2 h-3 w-1/2 rounded bg-slate-200"></div>
+                <div className="mt-4 h-6 w-24 rounded-full bg-slate-200"></div>
+              </div>
+            ))}
+          </div>
+        )}
         {!loading && tasks.length === 0 && (
           <p className="text-slate-500">
             No tasks yet. Add your first task above.
@@ -170,12 +211,25 @@ function TasksContent() {
               {task.description && (
                 <p className="mt-2 text-sm text-slate-500">{task.description}</p>
               )}
-              <div className="mt-4 flex gap-3">
+              {summaries[task._id] && (
+                <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+                  <span className="font-semibold">AI Summary: </span>
+                  {summaries[task._id]}
+                </p>
+              )}
+              <div className="mt-4 flex flex-wrap gap-3">
                 <button
                   onClick={() => openEdit(task)}
                   className="rounded-full bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
                 >
                   Edit
+                </button>
+                <button
+                  onClick={() => handleSummarize(task)}
+                  disabled={summarizingId === task._id}
+                  className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
+                >
+                  {summarizingId === task._id ? "Summarizing..." : "AI Summary"}
                 </button>
                 <button
                   onClick={() => handleDelete(task)}
