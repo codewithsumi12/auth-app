@@ -1,0 +1,57 @@
+# Prompts.md
+
+AI prompts used while building this authentication system (Sprint 14), in order.
+
+### Prompt 1
+**Task:** Plan the project structure
+
+**Prompt:** "My brief asks for a full-stack auth app: a Next.js 14 + TypeScript frontend with login, register, dashboard and profile pages, and an Express + MongoDB backend with JWT. The structure is given as frontend/ and backend/ folders with files like components/Navbar.tsx, components/ProtectedRoute.tsx, lib/auth.ts, routes/auth.js, middleware/auth.js and models/User.js. How should I split the work between the two sides?"
+
+**AI Response Summary:** Suggested keeping all API calls in the frontend's lib/auth.ts, storing the JWT in localStorage, guarding pages with a ProtectedRoute client component, and keeping the backend routes thin with a separate auth middleware and a cached Mongoose connection so it also works as a serverless function.
+
+**What I Changed:** I followed that split exactly as the brief's structure requires and wrote each file in a simple style I can explain.
+
+### Prompt 2
+**Task:** Password hashing and the register endpoint
+
+**Prompt:** "How do I register a user safely in Express with Mongoose and bcryptjs? I need to check if the email already exists and return the error 'An account with this email already exists', hash the password, and respond 201 with a message and the user's id, name and email."
+
+**AI Response Summary:** Showed the flow: findOne by lowercased email, return 400 with the exact message if found, bcrypt.genSalt(10) + bcrypt.hash, save the user, and shape the 201 response without the password field.
+
+**What I Changed:** Used the flow as shown and made sure the password hash is never included in any response.
+
+### Prompt 3
+**Task:** Login endpoint and JWT
+
+**Prompt:** "For login I need to compare the submitted password with the stored bcrypt hash and return 'Invalid email or password' for both a missing user and a wrong password. On success I return a signed JWT. How should the token payload and expiry look?"
+
+**AI Response Summary:** Recommended returning the same error message in both failure cases, signing a token with only the user id in the payload, and setting an expiry of 7 days with jsonwebtoken.
+
+**What I Changed:** Implemented it that way and kept the response shape exactly as the brief shows (message, token, user).
+
+### Prompt 4
+**Task:** Auth middleware for protected routes
+
+**Prompt:** "How do I write Express middleware that reads the Authorization: Bearer token, verifies it with the JWT secret, attaches the user id to the request, and returns 401 when the token is missing or invalid?"
+
+**AI Response Summary:** Gave a small middleware using jwt.verify inside try/catch, setting req.userId from the decoded payload and calling next() only on success.
+
+**What I Changed:** Used it for the /me and /profile routes only; register and login stay public.
+
+### Prompt 5
+**Task:** Frontend validation rules for registration
+
+**Prompt:** "The register form must validate: a valid email format, a password of at least 8 characters with at least one number and one special character, and a confirm password that matches. How do I write these checks in a React form and show one error message at a time?"
+
+**AI Response Summary:** Suggested a small validateForm function returning the first error string (empty string when valid), using a simple email regex and character-class tests for the password rules.
+
+**What I Changed:** Kept the checks in plain if statements so I can explain each rule, and showed the returned message in a red box above the form.
+
+### Prompt 6
+**Task:** Deploying the Express backend on Vercel
+
+**Prompt:** "My Express backend needs to run on Vercel as a serverless function while still running locally with node server.js. The app is in src/app.js and the local entry is src/server.js. How do I structure the Vercel entry and rewrites, and how do I avoid opening a new MongoDB connection on every request?"
+
+**AI Response Summary:** Recommended exporting the Express app without listening, adding api/index.js that re-exports it, a vercel.json rewrite of all paths to that file, and a cached connection flag in the db helper.
+
+**What I Changed:** Set it up exactly like that; server.js only listens, and a small middleware in app.js awaits the cached database connection before the routes run.
