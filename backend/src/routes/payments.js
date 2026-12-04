@@ -22,7 +22,6 @@ router.post('/create-checkout-session', auth, async (req, res) => {
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
@@ -41,9 +40,7 @@ router.post('/create-checkout-session', auth, async (req, res) => {
 
     return res.status(200).json({ url: session.url })
   } catch (error) {
-    return res
-      .status(500)
-      .json({ message: 'Could not start checkout', error: error.message })
+    return res.status(500).json({ message: 'Could not start checkout' })
   }
 })
 
