@@ -78,6 +78,7 @@ router.get('/me', auth, async (req, res) => {
       id: user._id,
       name: user.name,
       email: user.email,
+      plan: user.plan || 'Free',
       createdAt: user.createdAt,
     })
   } catch (error) {

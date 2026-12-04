@@ -3,6 +3,8 @@ const cors = require('cors')
 require('dotenv').config()
 const connectDB = require('./db')
 const authRoutes = require('./routes/auth')
+const taskRoutes = require('./routes/tasks')
+const paymentRoutes = require('./routes/payments')
 
 const app = express()
 
@@ -24,5 +26,7 @@ app.get('/', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/tasks', taskRoutes)
+app.use('/api/payments', paymentRoutes)
 
 module.exports = app

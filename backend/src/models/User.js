@@ -19,6 +19,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // subscription plan - "Free" by default, becomes "Pro"
+    // after a successful Stripe payment
+    plan: {
+      type: String,
+      default: 'Free',
+    },
   },
   { timestamps: true }
 )
