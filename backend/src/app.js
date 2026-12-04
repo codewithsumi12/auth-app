@@ -5,6 +5,7 @@ const connectDB = require('./db')
 const authRoutes = require('./routes/auth')
 const taskRoutes = require('./routes/tasks')
 const paymentRoutes = require('./routes/payments')
+const aiRoutes = require('./routes/ai')
 
 const app = express()
 
@@ -28,5 +29,19 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/payments', paymentRoutes)
+app.use('/api/ai', aiRoutes)
+
+// any other API path gets a structured JSON 404 response
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Route not found' })
+})
+
+// error handler - always reply with structured JSON, never an HTML error page
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON in request body' })
+  }
+  return res.status(500).json({ message: 'Server error' })
+})
 
 module.exports = app
