@@ -34,6 +34,9 @@ export default function Navbar() {
               <Link href="/dashboard" className="rounded-md px-2 py-1 hover:bg-slate-700">
                 Dashboard
               </Link>
+              <Link href="/tasks" className="rounded-md px-2 py-1 hover:bg-slate-700">
+                My Tasks
+              </Link>
               <Link href="/profile" className="rounded-md px-2 py-1 hover:bg-slate-700">
                 Profile
               </Link>
