@@ -95,3 +95,17 @@ AI prompts used while building this authentication system (Sprint 14), in order.
 **Prompt:** "Integrate the sonner toast library: show success toasts when a task is created, updated or deleted, and error toasts on failures. Replace the plain Loading text on the tasks page and dashboard with skeleton cards using animate-pulse."
 **AI Response Summary:** Added the Toaster to the root layout, toast calls in the task actions, and skeleton placeholders on both pages.
 **What I Changed:** Kept the inline error messages as a backup alongside the toasts.
+
+## Sprint 17 — Deployment and Go Live
+
+### Prompt 13
+**Task:** Prepare the Express backend for deployment on Render.
+**Prompt:** "The backend needs a start script of node server.js for the cloud host, but my server file is inside src. Add a small entry file at the backend root that starts the real server, and update the start script."
+**AI Response Summary:** Added a root server.js that loads src/server.js and set the package.json start script to "node server.js".
+**What I Changed:** Nothing else in the server code was touched.
+
+### Prompt 14
+**Task:** Harden CORS for production.
+**Prompt:** "Change the Express CORS setup from allowing every origin to only accepting requests from my live frontend URL. Localhost should be rejected."
+**AI Response Summary:** Replaced cors() with cors({ origin: FRONTEND_URL }), where FRONTEND_URL comes from an environment variable with the live Vercel frontend as the default.
+**What I Changed:** Verified the API still answers non-browser requests and the frontend origin is accepted.
