@@ -9,7 +9,11 @@ const aiRoutes = require('./routes/ai')
 
 const app = express()
 
-app.use(cors())
+// CORS is hardened for production: only the live frontend
+// is allowed to call this API. Localhost is not allowed.
+const FRONTEND_URL =
+  process.env.FRONTEND_URL || 'https://auth-app-amber-six.vercel.app'
+app.use(cors({ origin: FRONTEND_URL }))
 app.use(express.json())
 
 // make sure the database is connected before handling any request
