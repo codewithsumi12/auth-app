@@ -86,7 +86,7 @@ npm run dev                  # runs on http://localhost:3000
 
 ## Sprint 17 additions — Production deployment on Render
 
-- The Express backend is also deployed on Render (free web service) from the `backend` folder: build `npm install`, start `node server.js` (root `server.js` loads `src/server.js`).
+- The Express backend is deployed on Railway (free trial) from the `backend` folder: build installs the backend dependencies, start `node server.js` (root `server.js` loads `src/server.js`). Render was tried first but it asked for a credit card before creating even a free service, so Railway was used. Live backend: https://auth-app-production-6fe70b3e.up.railway.app
 - CORS is hardened: the API only accepts requests from the live frontend origin (set with the `FRONTEND_URL` environment variable); localhost is rejected.
-- The frontend's `NEXT_PUBLIC_API_URL` points to the live Render backend URL.
+- The frontend's `NEXT_PUBLIC_API_URL` points to the live Railway backend URL.
 - MongoDB Atlas network access allows 0.0.0.0/0 so the cloud server can reach the cluster.
